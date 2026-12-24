@@ -2,6 +2,7 @@ export const config = {
   NODE_ENV: process.env.NODE_ENV ?? 'development',
   PORT: Number(process.env.PORT ?? 8080),
   HOST: process.env.HOST ?? '0.0.0.0',
+  BASE_URL: process.env.BASE_URL ?? 'http://localhost:5173',
 
   DATABASE_URL:
     process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5432/firstweeks',
@@ -12,7 +13,7 @@ export const config = {
 
   BCRYPT_ROUNDS: 12,
 
-  RATE_LIMIT_MAX: 100,
+  RATE_LIMIT_MAX: Number(process.env.RATE_LIMIT_MAX ?? 100),
   RATE_LIMIT_WINDOW: '1 minute',
 
   CORS_ORIGIN: process.env.CORS_ORIGIN ?? 'http://localhost:5173',

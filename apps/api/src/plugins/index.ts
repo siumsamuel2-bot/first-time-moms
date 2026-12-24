@@ -18,10 +18,12 @@ export async function registerPlugins(app: FastifyInstance) {
     parseOptions: {},
   });
 
-  await app.register(import('@fastify/rate-limit'), {
-    max: config.RATE_LIMIT_MAX,
-    timeWindow: config.RATE_LIMIT_WINDOW,
-  });
+  if (config.NODE_ENV !== 'test') {
+    await app.register(import('@fastify/rate-limit'), {
+      max: config.RATE_LIMIT_MAX,
+      timeWindow: config.RATE_LIMIT_WINDOW,
+    });
+  }
 
   await app.register(import('@fastify/sensible'));
 

@@ -28,14 +28,17 @@ async function createAuthedAdmin(app: Awaited<ReturnType<typeof createApp>>) {
   return { id: '', email, token };
 }
 
+const Q2_WEEKS = 2;
+const Q2B_DATE = new Date(Date.now() - Q2_WEEKS * 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
 const BASE_SUBMISSION = {
   consented: true,
   consentVersion: 'v1.5',
   answers: {
     q01: true,
     q1: 'yes',
-    q2: 2,
-    q2b: '2026-11-25',
+    q2: Q2_WEEKS,
+    q2b: Q2B_DATE,
     q5: 28,
     q6: 'iphone',
     q8: 0,

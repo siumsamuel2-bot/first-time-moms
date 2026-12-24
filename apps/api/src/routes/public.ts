@@ -8,6 +8,7 @@ import {
 } from '@firstweeks/shared/rules/public-quiz.js';
 import type { Prisma } from '@prisma/client';
 import type { FastifyInstance, FastifyReply } from 'fastify';
+import { config } from '../config.js';
 import { prisma } from '../utils/prisma.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -44,6 +45,11 @@ interface ShareBody {
   token?: string;
 }
 
+interface ShareLinkBody {
+  source?: string;
+  archetype?: string;
+}
+
 interface EventBody {
   name?: string;
   source?: string;
@@ -69,6 +75,7 @@ const HARD_DISQUALIFIERS: Record<string, string> = {
   not_first_baby: 'This study is for first-time parents.',
   outside_window: "We can't confirm you're within the 0-12 week postpartum window.",
   no_remote_format: 'Not eligible for the remote video session format.',
+  no_smartphone: 'This study requires a smartphone for the app-based pilot.',
 };
 
 function nextFwId(count: number): string {
@@ -148,7 +155,7 @@ function evaluateScreener(answers: Record<string, unknown>): ScreenerResult {
   let piNotified = false;
   let phq2: number | undefined;
   let gad2: number | undefined;
-  let q2bMismatch: boolean | undefined;
+  let q2bMismatch: boolean | undefined = false;
   let invalidAnswers = false;
 
   // Q0.1: consent-to-contact (required checkbox)
@@ -212,12 +219,12 @@ function evaluateScreener(answers: Record<string, unknown>): ScreenerResult {
     disqualifyReason = 'Invalid answer for Q6.';
   } else if (q6 === 'other' || q6 === 'none') {
     disqualified = true;
-    disqualifyReason = HARD_DISQUALIFIERS.no_remote_format;
+    disqualifyReason = HARD_DISQUALIFIERS.no_smartphone;
   }
 
   // Q8-Q11 range validation (0-3 per item per instrument option sets).
   // Out-of-range values are rejected as INVALID_ANSWERS — never silently suppressed.
-  for (const [key, value] of [
+  for (const [_key, value] of [
     ['q8', q8],
     ['q9', q9],
     ['q10', q10],
@@ -685,7 +692,7 @@ export async function publicRoutes(app: FastifyInstance) {
         .replace(/[^a-zA-Z0-9]/g, '')
         .slice(0, 12);
       await recordEvent('share_link_opened', { source, archetype });
-      const link = `${import.meta.env.VITE_APP_BASE_URL}/r/${code}`;
+      const link = `${config.BASE_URL}/r/${code}`;
       return reply.status(201).send({ success: true, data: { link } });
     }
   );
