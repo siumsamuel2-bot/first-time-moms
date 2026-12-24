@@ -276,6 +276,10 @@ model WaitlistEntry {
   id        String   @id @default(cuid())
   email     String   @unique
   consent   Boolean  @default(false)
+  // research_contact_suppressed: set true when a waitlist member opts out of research
+  // contact ("No thanks", "Stop research", bereavement path). Honored within 24h.
+  // CTO-owned per screener.md v1.6 §9.6; recruitment materials §2.7/§5.
+  researchContactSuppressed Boolean @default(false)
   source    String?
   archetype String?
   createdAt DateTime @default(now())

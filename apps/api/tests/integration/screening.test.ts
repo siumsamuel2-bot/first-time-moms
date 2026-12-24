@@ -309,6 +309,31 @@ describe('Screening Submissions Integration', () => {
       expect(meta.fwId).toBeDefined();
       expect(meta.answers).toBeUndefined();
     });
+
+    it('Q22b=no sets research_contact_suppressed=true on matching WaitlistEntry', async () => {
+      // Create a waitlist entry with the same email as BASE_SUBMISSION q22
+      const email = 'suppression-test@example.com';
+      await prisma.waitlistEntry.create({
+        data: { email, consent: true, source: 'waitlist' },
+      });
+
+      await app.inject({
+        method: 'POST',
+        url: '/public/screening/submissions',
+        payload: {
+          ...BASE_SUBMISSION,
+          answers: {
+            ...BASE_SUBMISSION.answers,
+            q22: { firstName: 'Test', email },
+            q22b: 'no',
+          },
+        },
+      });
+
+      const entry = await prisma.waitlistEntry.findUnique({ where: { email } });
+      expect(entry).not.toBeNull();
+      expect(entry?.researchContactSuppressed).toBe(true);
+    });
   });
 
   describe('GET /admin/screening/submissions', () => {

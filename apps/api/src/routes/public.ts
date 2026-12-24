@@ -574,6 +574,23 @@ export async function publicRoutes(app: FastifyInstance) {
         });
       }
 
+      // Q22b=no → research_contact_suppressed=true on matching WaitlistEntry
+      // (screener.md v1.6 §9.6; recruitment materials §2.7/§5). CTO-owned gap filled.
+      if (evaluated.q22b === false) {
+        const q22 = answers.q22 as { email?: string } | undefined;
+        const email = q22?.email;
+        if (typeof email === 'string' && email.length > 0) {
+          try {
+            await prisma.waitlistEntry.updateMany({
+              where: { email },
+              data: { researchContactSuppressed: true },
+            });
+          } catch {
+            // Suppression best-effort; never breaks the screener flow
+          }
+        }
+      }
+
       await recordEvent('study_screener_completed', {
         source,
         meta: {
